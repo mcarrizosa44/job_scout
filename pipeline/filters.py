@@ -42,7 +42,7 @@ def evaluate(job, cfg):
     hit = _any(s["exclude_titles"], title)
     if hit:
         return "dropped", f"title excluded ({_label(hit)})", []
-    if re.search(r"product manager", title, re.I) and not _any(s["pm_allowed_if"], title + " " + desc[:1500]):
+    if re.search(r"product manager", title, re.I) and not _any(s["pm_allowed_if"], title):
         return "dropped", "PM role without insights/analytics focus", []
 
     lc = cfg["location"]

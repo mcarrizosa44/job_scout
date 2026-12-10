@@ -25,82 +25,95 @@ DB = REAL if REAL.exists() else DEMO
 IS_DEMO = DB == DEMO
 
 STATUSES = ["New", "Reviewing", "Applied", "Interviewing", "Skipped"]
-STATUS_COLOR = {"New": "#16233A", "Reviewing": "#B97C0B", "Applied": "#0E8A6A",
-                "Interviewing": "#4A63C0", "Skipped": "#8A94A3"}
+STATUS_COLOR = {"New": "#DDE3EC", "Reviewing": "#C9902E", "Applied": "#2AA382",
+                "Interviewing": "#7389DA", "Skipped": "#6E7A8E"}
 FLAG_LABEL = {"ai_priority": "AI focus", "player_coach": "Player-coach", "no_salary_listed": "No salary listed",
               "heavy_dbt": "dbt-heavy", "experimentation_heavy": "Experimentation-heavy"}
 TIER_LABEL = {"startup": "Startup", "growth": "Growth", "large": "Large"}
 
-INK, MUTED, RULE, PAPER, MARIGOLD = "#16233A", "#5B6779", "#DDE2E0", "#F1F3F0", "#E3A51C"
+# dark ink theme: deep blue surfaces, warm marigold reserved for fit scores
+BG, PANEL, RAISED, RULE = "#0E1624", "#141E30", "#1A2740", "#25344D"
+INK, MUTED, DIM, MARIGOLD, BAR = "#E6EBF2", "#97A3B8", "#5F6D84", "#F0B03A", "#7389DA"
 
 st.set_page_config(page_title="Job Scout", page_icon="◎", layout="wide", initial_sidebar_state="expanded")
 
 # ------------------------------------------------------------------ styles
 st.markdown(f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap');
+:root {{ --display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; }}
 html, body, .stApp {{ font-variant-numeric: tabular-nums; }}
+.stApp {{ background:
+  radial-gradient(1200px 500px at 85% -10%, rgba(115,137,218,.10), transparent 60%), {BG}; }}
 [data-testid="stHeader"] {{ background: transparent; }}
 #MainMenu, footer, [data-testid="stDecoration"] {{ display: none; }}
-.block-container {{ padding-top: 2.2rem; padding-bottom: 4rem; max-width: 1180px; }}
-[data-testid="stSidebar"] {{ background: #E7EBE8; border-right: 1px solid {RULE}; min-width: 330px; }}
-[data-testid="stSidebar"] h3 {{ font-family: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; font-weight: 600; font-size: 1.05rem; margin-bottom: .2rem; }}
+.block-container {{ padding-top: 2.4rem; padding-bottom: 4rem; max-width: 1160px; }}
 
-/* masthead */
-.mast {{ display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }}
-.mast h1 {{ font-family: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: 1.35rem; letter-spacing: -0.01em;
-           margin: 0; padding: 0; color: {INK}; }}
-.mast .meta {{ color: {MUTED}; font-size: .9rem; }}
-.demo-pill {{ display: inline-block; margin-left: .6rem; padding: .1rem .55rem; border-radius: 999px;
-             border: 1px solid {INK}; font-size: .78rem; font-weight: 600; color: {INK}; vertical-align: 2px; }}
+[data-testid="stSidebar"] {{ background: {PANEL}; border-right: 1px solid {RULE}; min-width: 330px; }}
+[data-testid="stSidebar"] h3 {{ font-family: var(--display); font-weight: 600; font-size: 1rem; color: {INK};
+  margin: 1.2rem 0 .3rem; }}
+[data-testid="stSidebar"] label p {{ color: {MUTED}; }}
+
+.mast {{ display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }}
+.mast h1 {{ font-family: var(--display); font-weight: 700; font-size: 1.25rem; margin: 0; padding: 0; color: {INK};
+  display: flex; align-items: center; gap: .65rem; }}
+.mast h1 .demo-pill {{ margin-left: .2rem; }}
+.mark {{ display: inline-block; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid {MARIGOLD}; position: relative; }}
+.mark::after {{ content: ""; position: absolute; inset: 5px; border-radius: 50%; background: {MARIGOLD}; }}
+.mast .meta {{ color: {MUTED}; font-size: .88rem; }}
+.demo-pill {{ padding: .12rem .6rem; border-radius: 999px; border: 1px solid {RULE}; background: {RAISED};
+  font-size: .76rem; font-weight: 500; color: {MUTED}; }}
 
 /* the funnel sentence: the page's one loud moment */
-.funnel {{ font-family: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; font-weight: 500; color: {INK};
-          font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.02em;
-          margin: 1.6rem 0 .4rem; max-width: 28ch; }}
-.funnel b {{ font-weight: 700; }}
-.funnel .dim {{ color: #9AA4B2; }}
-.funnel-note {{ color: {MUTED}; font-size: .95rem; margin-bottom: 1.4rem; max-width: 70ch; }}
+.funnel {{ font-family: var(--display); font-weight: 500; color: {MUTED};
+  font-size: clamp(1.7rem, 3.6vw, 2.75rem); line-height: 1.12; letter-spacing: -0.025em;
+  margin: 2rem 0 .6rem; max-width: 26ch; }}
+.funnel b {{ font-weight: 700; color: {INK}; }}
+.funnel b.hot {{ color: {MARIGOLD}; }}
+.funnel-note {{ color: {DIM}; font-size: .93rem; margin-bottom: 1.8rem; max-width: 64ch; line-height: 1.55; }}
 
-/* tabs */
-.stTabs [data-baseweb="tab-list"] {{ gap: 1.6rem; border-bottom: 1px solid {RULE}; }}
-.stTabs [data-baseweb="tab"] {{ padding: .5rem 0; font-weight: 500; color: {MUTED}; }}
+.stTabs [data-baseweb="tab-list"] {{ gap: 1.8rem; border-bottom: 1px solid {RULE}; }}
+.stTabs [data-baseweb="tab"] {{ padding: .55rem 0; font-weight: 500; color: {DIM}; background: transparent; }}
 .stTabs [aria-selected="true"] {{ color: {INK}; }}
 .stTabs [data-baseweb="tab-highlight"] {{ background: {INK}; height: 2px; }}
+.stTabs [data-baseweb="tab-border"] {{ display: none; }}
 
-/* shortlist rows */
-.row {{ display: grid; grid-template-columns: 64px 1fr; gap: 1.1rem; align-items: start; }}
-.fit {{ width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
-       font-family: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; font-weight: 700; font-size: 1.45rem; color: {INK}; }}
-.fit.top {{ background: {MARIGOLD}; }}
-.fit.good {{ background: #F6E4B5; }}
-.fit.ok {{ background: transparent; border: 1.5px solid {RULE}; color: {MUTED}; }}
-.fit.none {{ background: transparent; border: 1.5px dashed {RULE}; color: {MUTED}; font-size: .8rem; font-family: 'Figtree', system-ui, sans-serif; font-weight: 500; }}
-.role {{ font-family: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; font-weight: 600; font-size: 1.12rem; line-height: 1.25; color: {INK}; margin: 0; }}
+/* shortlist rows: one raised surface each; top fits get a marigold edge */
+[class*="st-key-row_"] {{ background: {PANEL}; border: 1px solid {RULE} !important; border-radius: 16px;
+  padding: 1.15rem 1.3rem 1.05rem !important; margin-bottom: .7rem; }}
+[class*="st-key-row_top"] {{ box-shadow: inset 3px 0 0 {MARIGOLD}; }}
+.row {{ display: grid; grid-template-columns: 60px 1fr; gap: 1.1rem; align-items: start; }}
+.fit {{ width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--display); font-weight: 700; font-size: 1.35rem; }}
+.fit.top {{ background: {MARIGOLD}; color: {BG}; }}
+.fit.good {{ border: 2px solid {MARIGOLD}; color: {MARIGOLD}; }}
+.fit.ok {{ border: 1.5px solid {RULE}; color: {MUTED}; }}
+.fit.none {{ border: 1.5px dashed {RULE}; color: {DIM}; font-size: .78rem; font-family: inherit; font-weight: 500; }}
+.role {{ font-family: var(--display); font-weight: 600; font-size: 1.14rem; line-height: 1.25; color: {INK};
+  margin: 0; letter-spacing: -0.01em; }}
 .co {{ color: {INK}; font-weight: 500; }}
-.facts {{ color: {MUTED}; font-size: .88rem; margin-top: .15rem; display: flex; flex-wrap: wrap; gap: .15rem .9rem; }}
-.why {{ margin: .55rem 0 .1rem; color: {INK}; font-size: .95rem; max-width: 68ch; }}
-.gap {{ color: {MUTED}; font-size: .88rem; }}
-.chips {{ display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }}
-.chip {{ font-size: .78rem; padding: .12rem .5rem; border-radius: 6px; background: #E7EBE8; color: {INK}; }}
+.facts {{ color: {MUTED}; font-size: .87rem; margin-top: .2rem; display: flex; flex-wrap: wrap; gap: .1rem 1rem; }}
+.why {{ margin: .6rem 0 .1rem; color: #C8D0DC; font-size: .94rem; line-height: 1.5; max-width: 66ch; }}
+.gap {{ color: {DIM}; font-size: .86rem; margin-top: .15rem; }}
+.chips {{ display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .65rem; }}
+.chip {{ font-size: .76rem; padding: .14rem .55rem; border-radius: 6px; background: {RAISED}; color: #C8D0DC; }}
 .chip.flag {{ background: transparent; border: 1px solid {RULE}; color: {MUTED}; }}
-.chip.flag.ai {{ border-color: {MARIGOLD}; color: {INK}; }}
-.resume {{ font-size: .85rem; color: {MUTED}; }}
-.resume b {{ color: {INK}; font-weight: 600; }}
-.rule {{ border: 0; border-top: 1px solid {RULE}; margin: 1.1rem 0; }}
+.chip.flag.ai {{ border-color: rgba(240,176,58,.55); color: {MARIGOLD}; }}
+.resume {{ font-size: .82rem; color: {DIM}; line-height: 1.4; margin-bottom: .45rem; }}
+.resume b {{ color: {INK}; font-weight: 600; font-size: .88rem; }}
 
-/* small stat sentences and empty states */
-.lede {{ font-size: 1.05rem; color: {INK}; max-width: 70ch; margin: .4rem 0 1rem; }}
-.lede b {{ font-family: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; font-weight: 700; }}
+.lede {{ font-size: 1.04rem; color: {MUTED}; max-width: 66ch; margin: .6rem 0 1.2rem; line-height: 1.55; }}
+.lede b {{ font-family: var(--display); font-weight: 700; color: {INK}; }}
+.lede code, .funnel-note code {{ background: {RAISED}; color: {INK}; }}
 .empty {{ padding: 2.5rem 0; color: {MUTED}; max-width: 52ch; }}
 .empty b {{ color: {INK}; }}
 .status-dot {{ display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .4rem; vertical-align: 1px; }}
+.legend {{ color: {MUTED}; font-size: .88rem; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }}
 
-/* widgets: calmer defaults */
-.stButton button, .stLinkButton a {{ border-radius: 8px; font-weight: 500; }}
-.stLinkButton a {{ background: {INK}; color: #fff !important; border: 0; }}
-.stLinkButton a:hover {{ background: #24345A; }}
+.stLinkButton a {{ background: {INK}; color: {BG} !important; border: 0; border-radius: 10px; font-weight: 600; }}
+.stLinkButton a:hover {{ background: #FFFFFF; }}
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div {{ background: {RAISED}; border-color: {RULE}; border-radius: 10px; }}
+[data-testid="stDataFrame"], [data-testid="stDataEditor"] {{ border: 1px solid {RULE}; border-radius: 12px; overflow: hidden; }}
 :focus-visible {{ outline: 2px solid {MARIGOLD} !important; outline-offset: 2px; }}
 @media (prefers-reduced-motion: reduce) {{ * {{ transition: none !important; animation: none !important; }} }}
 </style>
@@ -167,7 +180,7 @@ with st.sidebar:
     st.markdown("### Resumes")
     for r in sorted(jobs["best_resume"].dropna().unique()):
         n = int((jobs["best_resume"] == r).sum())
-        st.markdown(f"<div class='resume'><b>{html.escape(r)}</b> best fit for {n}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='resume'><b>{html.escape(r)}</b> &nbsp;best fit for {n}</div>", unsafe_allow_html=True)
 
 now = jobs["first_seen"].max()
 cut = {"Today": now.normalize(), "Week": now - timedelta(days=7), "Month": now - timedelta(days=30)}.get(window)
@@ -189,7 +202,7 @@ last_run = runs["started_at"].max() if not runs.empty else now
 local = last_run.tz_convert("America/Los_Angeles")
 st.markdown(f"""
 <div class="mast">
-  <h1>Job Scout{'<span class="demo-pill">Demo data</span>' if IS_DEMO else ''}</h1>
+  <h1><span class="mark"></span>Job Scout{'<span class="demo-pill">Demo data</span>' if IS_DEMO else ''}</h1>
   <div class="meta">Last run {local.strftime('%b %-d, %-I:%M %p')} PT</div>
 </div>""", unsafe_allow_html=True)
 
@@ -198,7 +211,7 @@ waiting = strong[strong["status"].isin(["New", "Reviewing"])]
 period = {"Today": "today", "Week": "this week", "Month": "this month", "All": "so far"}[window or "All"]
 st.markdown(f"""
 <div class="funnel"><b>{len(in_window):,}</b> postings {period}. <b>{len(kept):,}</b> worth a look.
-<b>{len(waiting):,}</b> strong fits <span class="dim">waiting on you.</span></div>
+<b class="hot">{len(waiting):,}</b> strong fits waiting on you.</div>
 <div class="funnel-note">Filters removed {len(in_window) - len(kept):,} roles for location, level, pay, or clearance.
 Nothing here gets submitted until you open the posting and apply.</div>
 """, unsafe_allow_html=True)
@@ -228,7 +241,9 @@ with tab_short:
         st.markdown(f"""<div class="empty"><b>You're caught up.</b> No new roles match these filters.
         Lower the minimum fit score or widen the date range to see more.</div>""", unsafe_allow_html=True)
     for _, j in todo.head(40).iterrows():
-        left, right = st.columns([5, 1.35], gap="large", vertical_alignment="top")
+        top = pd.notna(j["fit_score"]) and j["fit_score"] >= 9
+        box = st.container(key=f"row_{'top' if top else 'std'}_{abs(hash(j['job_id']))}")
+        left, right = box.columns([5, 1.35], gap="large", vertical_alignment="top")
         skills = json.loads(j["key_skills"]) if isinstance(j["key_skills"], str) and j["key_skills"] else []
         chips = "".join(f'<span class="chip">{html.escape(s)}</span>' for s in skills[:5])
         chips += "".join(f'<span class="chip flag{" ai" if f == "ai_priority" else ""}">{FLAG_LABEL.get(f, f)}</span>'
@@ -259,7 +274,6 @@ with tab_short:
                 set_status(j["job_id"], new)
                 st.rerun()
             st.link_button("Open posting", j["url"] or "#", width="stretch")
-        st.markdown('<hr class="rule">', unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ all matches
 with tab_all:
@@ -292,7 +306,7 @@ with tab_all:
 def base_chart(c):
     return c.configure(font="Figtree, system-ui, sans-serif", background="transparent").configure_view(stroke=None).configure_axis(
         labelColor=MUTED, titleColor=MUTED, labelFontSize=12, titleFontSize=12, titleFontWeight=500,
-        gridColor="#E3E7E5", domainColor=RULE, tickColor=RULE).configure_title(
+        gridColor=RULE, gridOpacity=0.6, domainColor=RULE, tickColor=RULE).configure_title(
         font="Bricolage Grotesque, Figtree, system-ui, sans-serif", fontSize=16, fontWeight=600, color=INK, anchor="start", offset=12)
 
 
@@ -305,9 +319,9 @@ with tab_apps:
     st.markdown(f"""<p class='lede'>You've applied to <b>{applied}</b> roles from Job Scout and are interviewing for
     <b>{int(counts.get('Interviewing', 0))}</b>, a {rate:.0%} response rate. You skipped <b>{int(counts.get('Skipped', 0))}</b>
     after review.</p>""", unsafe_allow_html=True)
-    legend = " ".join(f"<span style='margin-right:1.1rem'><span class='status-dot' style='background:{STATUS_COLOR[s]}'></span>{s} {int(counts.get(s, 0))}</span>"
+    legend = "".join(f"<span><span class='status-dot' style='background:{STATUS_COLOR[s]}'></span>{s} {int(counts.get(s, 0))}</span>"
                       for s in ["Reviewing", "Applied", "Interviewing", "Skipped"])
-    st.markdown(f"<div style='color:{MUTED};font-size:.9rem;margin-bottom:.6rem'>{legend}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='legend'>{legend}</div>", unsafe_allow_html=True)
 
     weekly = (jobs[jobs["status"].isin(["Applied", "Interviewing"])]
               .assign(week=lambda d: d["first_seen"].dt.tz_convert(None).dt.to_period("W").dt.start_time)
@@ -315,7 +329,7 @@ with tab_apps:
               .assign(label=lambda d: d["week"].dt.strftime("%b %-d")))
     if not weekly.empty:
         bars = alt.Chart(weekly, title="Applications by week the role was found").mark_bar(
-            color=INK, cornerRadiusTopLeft=4, cornerRadiusTopRight=4, width=alt.RelativeBandSize(0.3)).encode(
+            color=BAR, cornerRadiusTopLeft=4, cornerRadiusTopRight=4, width=alt.RelativeBandSize(0.3)).encode(
             x=alt.X("label:O", title="Week of", sort=None, axis=alt.Axis(labelAngle=0)),
             y=alt.Y("applications:Q", title="Applications", axis=alt.Axis(tickMinStep=1)),
             tooltip=[alt.Tooltip("label:O", title="Week of"), alt.Tooltip("applications:Q", title="Applications")])
@@ -339,7 +353,7 @@ with tab_out:
         reasons = dropped["reason"].value_counts().reset_index()
         reasons.columns = ["reason", "jobs"]
         chart = alt.Chart(reasons, title="Why roles were filtered out").mark_bar(
-            color=INK, cornerRadiusTopRight=4, cornerRadiusBottomRight=4, size=18).encode(
+            color=BAR, cornerRadiusTopRight=4, cornerRadiusBottomRight=4, size=18).encode(
             y=alt.Y("reason:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260)),
             x=alt.X("jobs:Q", title=None, axis=None),
             tooltip=[alt.Tooltip("reason:N", title="Reason"), alt.Tooltip("jobs:Q", title="Postings")])
@@ -365,7 +379,7 @@ with tab_cost:
                             total=runs["llm_cost_usd"].fillna(0) + runs["apify_cost_usd"].fillna(0),
                             llm=runs["llm_cost_usd"].fillna(0), apify=runs["apify_cost_usd"].fillna(0))
         line = alt.Chart(daily, title="Cost per run, scraping plus Claude").mark_line(
-            color=INK, strokeWidth=2, point=alt.OverlayMarkDef(size=36, filled=True, color=INK)).encode(
+            color=BAR, strokeWidth=2, point=alt.OverlayMarkDef(size=40, filled=True, color=BAR, stroke=PANEL, strokeWidth=2)).encode(
             x=alt.X("day:T", title=None, axis=alt.Axis(format="%b %-d")),
             y=alt.Y("total:Q", title="USD", axis=alt.Axis(format="$.2f")),
             tooltip=[alt.Tooltip("day:T", title="Run", format="%b %-d"),
@@ -375,7 +389,7 @@ with tab_cost:
                      alt.Tooltip("llm_scored:Q", title="Jobs scored by Claude")])
         st.altair_chart(base_chart(line.properties(height=240)), width="stretch")
         tok = runs[["input_tokens", "output_tokens", "cache_read_tokens"]].fillna(0).sum()
-        st.markdown(f"""<div style='color:{MUTED};font-size:.9rem;max-width:70ch'>Claude usage to date:
+        st.markdown(f"""<div style='color:{DIM};font-size:.88rem;max-width:66ch;line-height:1.55'>Claude usage to date:
         {int(tok['input_tokens']):,} input, {int(tok['cache_read_tokens']):,} cached, and {int(tok['output_tokens']):,} output tokens.
         Cached tokens bill at a tenth of the input price, and batch requests at half price.</div>""",
                     unsafe_allow_html=True)

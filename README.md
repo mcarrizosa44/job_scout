@@ -48,7 +48,7 @@ A typical day scores about 25 jobs for well under a cent. Every run logs tokens 
 ## Setup
 
 ```bash
-git clone https://github.com/mcarrizosa44/job-scout && cd job-scout
+git clone https://github.com/mcarrizosa44/job_scout && cd job_scout
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 

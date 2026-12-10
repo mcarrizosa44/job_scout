@@ -29,10 +29,11 @@ COMPANIES = [  # (name, size_tier, segment, priority) — all fictional
     ("Waypost", "startup", "insights", "high"), ("Marigold Learning", "growth", "edtech", ""),
 ]
 TITLES = [
-    ("Senior Product Analyst, Growth", 0.75), ("Staff Analyst, AI", 0.9), ("AI Strategist, Customer Insights", 0.95),
-    ("Analytics Lead, Marketing", 0.85), ("Senior Data Scientist, Consumer", 0.7), ("Voice of Customer Insights Lead", 0.95),
-    ("Forward Deployed AI Analyst", 0.9), ("Applied AI Solutions Lead", 0.85), ("Senior Analytics Engineer", 0.5),
-    ("Lead Analyst, Retention", 0.8), ("Product Manager, Consumer Insights", 0.7),
+    ("Senior Manager, Analytics", 0.95), ("Senior Data Scientist", 0.85), ("Staff Data Scientist, Growth", 0.85),
+    ("Analytics Manager, Marketing", 0.9), ("Lead Data Scientist, Applied AI", 0.95), ("Staff Analyst, AI", 0.9),
+    ("Senior Product Analyst, Growth", 0.8), ("Manager, Consumer Insights", 0.9), ("AI Strategist", 0.9),
+    ("Senior Data Scientist, Marketing Science", 0.8), ("Forward Deployed Data Scientist", 0.85),
+    ("Lead Analyst, Retention", 0.8), ("Senior Analytics Engineer", 0.5), ("Product Manager, Consumer Insights", 0.7),
     # these should get filtered out
     ("Software Engineer, ML Infra", 0.1), ("Director of Analytics", 0.3), ("Data Analyst Intern", 0.1),
     ("Account Executive, Mid-Market", 0.0), ("Senior Data Scientist, Defense Programs", 0.4),
@@ -56,32 +57,45 @@ def description(title, fit):
         "What we're looking for",
         *[f"- 5+ years with {s}." for s in picks[3:]],
     ]
-    if "AI" in title or "Forward" in title:
+    if "AI" in title or "Forward" in title or "Data Scientist" in title:
         lines.append("- Hands-on experience building LLM tools, agents, and prompt engineering for business teams.")
+    if "Manager" in title and "Product" not in title:
+        lines.append("- Lead and mentor a team of analysts while staying hands-on (player-coach).")
     if "Insights" in title or "Customer" in title:
         lines.append("- Voice of customer programs, survey design, NPS and consumer insights.")
     if "Defense" in title:
         lines.append("- Must be a U.S. citizen with an active security clearance.")
-    if random.random() < 0.8:
+    if random.random() < 0.9:
         lines.append(f"Compensation: ${lo}k - ${hi}k base plus equity.")
     lines += ["Benefits", "- Health, dental, vision.", "Equal opportunity employer."]
     return "\n".join(lines), picks
 
 
-REASONS = {
-    10: ["Builds LLM tools for business teams at an early-stage company, exactly the kind of work in her recent projects.",
-         "Voice-of-customer lead with AI theme extraction; close to her brand research and NPS work.",
-         "Player-coach analytics role on a new team, with room to build the function from scratch."],
-    9: ["Applied AI role with heavy stakeholder work; strong match, slightly more client-facing than past roles.",
-        "Consumer insights lead at a growth-stage company; skills match, team size unclear.",
-        "Retention analytics with an AI tooling mandate; good level match."],
-    8: ["Solid analytics lead match; AI is a smaller part of the role.",
-        "Insights role with survey and NPS work; less modeling than recent experience."],
-    7: ["Growth analytics role; skills match but the scope is narrower than her level."],
-    6: ["Adjacent role leaning toward analytics engineering."],
-    4: ["Experimentation-platform focus, which is a stated growth area rather than a strength."],
-    1: ["More engineering than analysis; likely a poor fit."],
-}
+def reason_for(title, score):
+    """Fictional fit reasons that match the role, so the demo reads believably."""
+    t = title.lower()
+    if score <= 4:
+        return random.choice(["Experimentation-platform focus, a stated growth area rather than a strength.",
+                              "More engineering than analysis; likely a poor fit."])
+    if score <= 6:
+        return "Adjacent role leaning toward analytics engineering; worth a skim, not a priority."
+    strong = score >= 9
+    if " ai" in " " + t or "forward deployed" in t or "strategist" in t:
+        return ("Builds LLM tools for business teams, the same kind of work as her recent agent and workflow projects."
+                if strong else "AI-focused role with a good skills match; less hands-on building than she'd like.")
+    if "manager" in t:
+        return ("Player-coach analytics role on a new team, with room to build the function from scratch."
+                if strong else "Manager scope with a solid skills match; team size isn't stated.")
+    if "insights" in t:
+        return ("Consumer insights and voice-of-customer work that lines up with her brand research and NPS background."
+                if strong else "Insights role with survey work; lighter on modeling than her recent experience.")
+    if "data scientist" in t:
+        return ("Growth data science on consumer behavior; matches her retention and creator-tier modeling."
+                if strong else "Data science role with a good skills match; more experimentation than she prefers.")
+    return ("Growth analytics at a growth-stage company; core skills and level both match."
+            if strong else "Solid analytics match at a narrower scope than her level.")
+
+
 GAPS = ["none", "heavy dbt ownership", "experimentation-heavy", "healthcare claims data", "people management unclear",
         "on-site 4 days a week", "very senior SQL bar"]
 
@@ -114,7 +128,7 @@ def main():
     with db.connect(DEMO) as con:
         rows = con.execute("""SELECT j.job_id, j.first_seen, s.keyword_score FROM jobs j JOIN scores s USING(job_id)
                               ORDER BY j.first_seen, s.keyword_score DESC""").fetchall()
-        per_day, statuses = {}, {}
+        per_day, statuses, top_titles = {}, {}, {}
         for r in rows:
             d = r["first_seen"][:10]
             per_day[d] = per_day.get(d, 0) + 1
@@ -122,7 +136,13 @@ def main():
                 continue
             base, picks = fits[r["job_id"]]
             score = max(1, min(10, round(base * 10 + random.uniform(-1.5, 1.2))))
-            reason = random.choice(REASONS[max(k for k in REASONS if k <= score)])
+            title = con.execute("SELECT title FROM jobs WHERE job_id=?", (r["job_id"],)).fetchone()[0]
+            wk = (r["first_seen"][:10] >= (today - timedelta(days=7)).isoformat()[:10], title)
+            if score >= 9 and top_titles.get(wk):
+                score = random.choice([7, 8])   # keep the demo shortlist varied: one top score per title per week
+            if score >= 9:
+                top_titles[wk] = True
+            reason = reason_for(title, score)
             con.execute("UPDATE scores SET fit_score=?, fit_reason=?, gaps=?, key_skills=? WHERE job_id=?",
                         (score, reason, random.choice(GAPS if score < 9 else GAPS[:3]), json.dumps(picks[:5]), r["job_id"]))
             age = (today - datetime.fromisoformat(r["first_seen"])).days
@@ -133,6 +153,14 @@ def main():
             elif age > 0 and score >= 7 and random.random() < 0.4:
                 statuses[r["job_id"]] = "Reviewing"
         con.executemany("UPDATE applications SET status=? WHERE job_id=?", [(s, j) for j, s in statuses.items()])
+        # feature a few headline roles at the top of this week's shortlist
+        for title, score in [("Senior Manager, Analytics", 10), ("Senior Data Scientist", 10), ("Lead Data Scientist, Applied AI", 9)]:
+            row = con.execute("""SELECT j.job_id FROM jobs j WHERE j.title=? AND j.filter_status='kept'
+                                 ORDER BY j.first_seen DESC LIMIT 1""", (title,)).fetchone()
+            if row:
+                con.execute("UPDATE scores SET fit_score=?, fit_reason=?, gaps=? WHERE job_id=?",
+                            (score, reason_for(title, score), "none" if score == 10 else "experimentation-heavy", row[0]))
+                con.execute("UPDATE applications SET status='New' WHERE job_id=?", (row[0],))
         # realistic daily LLM cost for the runs table (≈25 jobs × ~2.2k tokens, batch + cache)
         for run in con.execute("SELECT run_id FROM runs").fetchall():
             n = random.randint(14, 25)

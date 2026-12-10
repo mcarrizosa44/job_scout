@@ -1,13 +1,18 @@
 [theme]
-base = "light"
-primaryColor = "#16233A"
-backgroundColor = "#F1F3F0"
-secondaryBackgroundColor = "#E7EBE8"
-textColor = "#16233A"
-borderColor = "#DDE2E0"
+base = "dark"
+primaryColor = "#7389DA"
+backgroundColor = "#0E1624"
+secondaryBackgroundColor = "#1A2740"
+textColor = "#E6EBF2"
+borderColor = "#25344D"
+dataframeHeaderBackgroundColor = "#141E30"
 font = "Figtree:https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"
 headingFont = "'Bricolage Grotesque':https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap"
 baseRadius = "medium"
+
+[theme.sidebar]
+backgroundColor = "#141E30"
+secondaryBackgroundColor = "#1A2740"
 
 [client]
 toolbarMode = "minimal"

@@ -31,7 +31,7 @@ search:
     - recruiter
     - sales (development|representative)
     - account executive
-  # PM titles only pass if they also mention one of these
+  # PM titles only pass if the title itself mentions one of these
   pm_allowed_if:
     - consumer
     - insight
