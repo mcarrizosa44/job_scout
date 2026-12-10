@@ -10,8 +10,9 @@ search:
     - insights
     - \bai\b
     - applied ai
-    - machine learning
-    - research
+    - machine learning (analyst|scientist)
+    - (insights|user|market|consumer|ux) research
+    - research (analyst|insights)
     - forward deployed
     - solutions (lead|architect)
     - enablement
@@ -25,8 +26,9 @@ search:
     - \bhead of\b
     - \bvp\b
     - vice president
-    - principal engineer
-    - software engineer
+    - (?<!analytics )(?<!forward deployed )\bengineer   # engineers and engineering managers, except analytics / forward deployed
+    - clinical
+    - research scientist
     - ml infra
     - recruiter
     - sales (development|representative)
@@ -46,6 +48,11 @@ location:
   allowed_cities: [chicago]
   # Remote roles restricted to these countries are dropped
   blocked_remote_regions: [canada only, uk only, emea, apac, india, europe]
+  # A listing only counts as remote if its location says so (some job boards
+  # mark city-specific roles as remote). Non-US locations are always dropped.
+  non_us_markers: ['\b(ab|bc|on|qc|mb|ns)\b,?\s*(canada)?$', canada, '\buk\b', united kingdom, london, ireland, dublin,
+                   germany, berlin, france, paris, netherlands, amsterdam, spain, india, bangalore, singapore,
+                   australia, sydney, japan, tokyo, mexico, brazil, toronto, vancouver, montreal, edmonton, calgary]
 
 compensation:
   base_floor_usd: 150000

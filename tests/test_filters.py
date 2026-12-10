@@ -55,3 +55,15 @@ def test_budget_guard_estimates_before_spending():
     cfg = CFG["scoring"]
     est = scoring.estimate_cost(25, system_chars=12_000, avg_job_chars=3_500, cfg=cfg)
     assert est < cfg["daily_budget_usd"]  # default top-25 run fits the default budget
+
+
+def test_engineering_titles_dropped():
+    for t in ["Sr. AI Engineer", "Engineering Manager, Search", "Machine Learning Engineer", "Research Engineer, Pretraining"]:
+        assert filters.evaluate(job(title=t), CFG)[0] == "dropped", t
+    assert filters.evaluate(job(title="Senior Analytics Engineer"), CFG)[0] == "kept"
+
+
+def test_city_listing_marked_remote_is_not_remote():
+    assert filters.evaluate(job(title="Senior Data Scientist", location="Lincoln, NE", remote=1), CFG)[0] == "dropped"
+    assert filters.evaluate(job(title="Senior Data Scientist", location="Edmonton, AB", remote=1), CFG)[0] == "dropped"
+    assert filters.evaluate(job(title="Senior Data Scientist", location="Remote - USA", remote=1), CFG)[0] == "kept"

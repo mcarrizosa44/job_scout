@@ -29,7 +29,8 @@ def _any(patterns, text):
 
 def _label(pattern):
     """Regex -> readable text for the 'why was this dropped' column."""
-    return re.sub(r"\\b|\\|[()?^$]", "", pattern).replace(".", "")
+    pattern = re.sub(r"\(\?<!.*?\)", "", pattern)           # drop lookbehinds
+    return re.sub(r"\\b|\\|[()?^$]", "", pattern).replace(".", "").strip()
 
 
 def evaluate(job, cfg):
@@ -46,11 +47,15 @@ def evaluate(job, cfg):
         return "dropped", "PM role without insights/analytics focus", []
 
     lc = cfg["location"]
-    is_remote = bool(job.get("remote")) or bool(re.search(r"remote", loc, re.I))
-    in_city = any(c in loc.lower() for c in lc["allowed_cities"])
-    if not (is_remote and lc["remote_ok"]) and not in_city:
+    loc_l = loc.lower()
+    says_remote = bool(re.search(r"remote|anywhere|distributed", loc_l)) or (bool(job.get("remote")) and not loc_l)
+    in_city = any(c in loc_l for c in lc["allowed_cities"])
+    us_ok = bool(re.search(r"\b(us|usa|u\.s\.|united states)\b", loc_l)) or not _any(lc.get("non_us_markers", []), loc_l)
+    if not us_ok:
+        return "dropped", f"outside US ({loc})", []
+    if not (says_remote and lc["remote_ok"]) and not in_city:
         return "dropped", f"location ({loc or 'unknown'})", []
-    if is_remote and not in_city:
+    if says_remote and not in_city:
         region = _any(lc["blocked_remote_regions"], loc)
         if region:
             return "dropped", f"remote outside US ({_label(region)})", []

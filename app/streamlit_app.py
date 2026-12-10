@@ -169,7 +169,7 @@ with st.sidebar:
     window = st.segmented_control("Posted in", ["Today", "Week", "Month", "All"], default="Week",
                                   label_visibility="collapsed")
     min_fit = st.slider("Minimum fit score", 1, 10, 7,
-                        help="Claude's 1–10 fit. Jobs below the daily top-N have no score and are hidden when this is above 1.")
+                        help="Claude's 1–10 fit. Jobs Claude hasn't scored yet still show, after the scored ones.")
     tiers = st.pills("Company size", list(TIER_LABEL), default=list(TIER_LABEL),
                      format_func=TIER_LABEL.get, selection_mode="multi")
     only_priority = st.toggle("Only my priority companies", False)
@@ -190,8 +190,8 @@ kept = in_window[in_window["filter_status"] == "kept"]
 view = kept[kept["size_tier"].isin(tiers or list(TIER_LABEL))]
 if only_priority:
     view = view[view["priority"] == "high"]
-if min_fit > 1:
-    view = view[view["fit_score"].fillna(0) >= min_fit]
+if min_fit > 1:  # unscored jobs (not yet sent to Claude) stay visible, ranked after scored ones
+    view = view[(view["fit_score"] >= min_fit) | view["fit_score"].isna()]
 for f in need_flags or []:
     view = view[view["flag_list"].map(lambda fl: f in fl)]
 for f in hide_flags or []:
@@ -212,6 +212,7 @@ period = {"Today": "today", "Week": "this week", "Month": "this month", "All": "
 st.markdown(f"""
 <div class="funnel"><b>{len(in_window):,}</b> postings {period}. <b>{len(kept):,}</b> worth a look.
 <b class="hot">{len(waiting):,}</b> strong fits waiting on you.</div>
+{f'<div class="funnel-note">{int(kept["fit_score"].isna().sum())} kept roles are waiting for Claude scoring; they show with an n/a badge. Run a full run to score them.</div>' if kept["fit_score"].isna().any() else ''}
 <div class="funnel-note">Filters removed {len(in_window) - len(kept):,} roles for location, level, pay, or clearance.
 Nothing here gets submitted until you open the posting and apply.</div>
 """, unsafe_allow_html=True)

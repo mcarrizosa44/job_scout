@@ -113,6 +113,12 @@ def process(jobs, cfg, started=None, apify_cost=0.0, use_llm=True, db_path=db.DB
         # ---- scoring
         sc = cfg["scoring"]
         resumes, profile = scoring.load_resumes(sc["resumes_dir"]), scoring.load_profile()
+        # also score recent kept jobs that never got a Claude score (test runs, budget skips)
+        backlog = [dict(r) for r in con.execute("""
+            SELECT j.* FROM jobs j JOIN scores s USING(job_id)
+            WHERE j.filter_status='kept' AND s.fit_score IS NULL AND j.first_seen >= datetime('now', '-3 days')""")]
+        new_ids = {j["job_id"] for j in kept}
+        kept = kept + [j for j in backlog if j["job_id"] not in new_ids]
         kw = scoring.keyword_scores(kept, resumes)
         ranked = sorted(kept, key=lambda j: (j.get("priority") == "high", kw.get(j["job_id"], ("", 0))[1]), reverse=True)
         to_llm = [j for j in ranked if kw[j["job_id"]][1] >= sc["llm_min_keyword_score"]][:sc["llm_top_n"]] if use_llm else []
