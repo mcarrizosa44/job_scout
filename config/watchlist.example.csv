@@ -1,0 +1,109 @@
+company,size_tier,segment,source,priority,slug_candidates,ats,slug,fetch_via
+Anysphere (Cursor),startup,ai-apps,peer,,cursor|anysphere,,,public_api
+Perplexity,startup,ai-apps,peer,,perplexity,,,public_api
+Decagon,startup,ai-apps,peer,,decagon,,,public_api
+Hebbia,startup,ai-apps,peer,,hebbia,,,public_api
+Rogo,startup,ai-apps,peer,,rogo,,,public_api
+Clay,startup,martech,peer,,clay,,,public_api
+Writer,startup,ai-apps,peer,,writer,,,public_api
+Julius AI,startup,data-tools,peer,,juliusai|julius-ai,,,public_api
+Omni Analytics,startup,data-tools,peer,,omnianalytics|omni-analytics,,,public_api
+MotherDuck,startup,data-infra,peer,,motherduck,,,public_api
+PostHog,startup,data-tools,peer,,posthog,,,public_api
+Statsig,startup,data-tools,peer,,statsig,,,public_api
+Hightouch,startup,martech,peer,,hightouch,,,public_api
+Sigma Computing,startup,data-tools,peer,,sigmacomputing|sigma-computing,,,public_api
+Supabase,startup,dev-tools,peer,,supabase,,,public_api
+Replit,startup,dev-tools,peer,,replit,,,public_api
+Linear,startup,saas,peer,,linear,,,public_api
+Sprig,startup,insights,peer,,sprig,,,public_api
+Dovetail,startup,insights,peer,,dovetail,,,public_api
+Enterpret,startup,insights,peer,,enterpret,,,public_api
+Unwrap,startup,insights,peer,,unwrap,,,public_api
+Beehiiv,startup,creator,peer,,beehiiv,,,public_api
+Kit (ConvertKit),startup,creator,peer,,kit|convertkit,,,public_api
+Kajabi,startup,creator,peer,,kajabi,,,public_api
+Popmenu,startup,smb-saas,peer,,popmenu,,,public_api
+Slice,startup,smb-saas,peer,,slice,,,public_api
+BentoBox,startup,smb-saas,peer,,bentobox,,,public_api
+7shifts,startup,smb-saas,peer,,7shifts,,,public_api
+GlossGenius,startup,smb-saas,peer,,glossgenius,,,public_api
+Monarch Money,startup,fintech,peer,,monarchmoney|monarch-money,,,public_api
+Function Health,startup,health,peer,,functionhealth|function-health,,,public_api
+Tia,startup,health,peer,,tia,,,public_api
+Abridge,startup,health-ai,peer,,abridge,,,public_api
+Commure,startup,health-ai,peer,,commure,,,public_api
+Nabla,startup,health-ai,peer,,nabla,,,public_api
+Headway,startup,health,peer,,headway,,,public_api
+Strava,startup,consumer,peer,,strava,,,public_api
+Whoop,startup,health,peer,,whoop,,,public_api
+Medium,startup,creator,peer,,medium,,,public_api
+Lemonade,startup,insurtech,peer,,lemonade,,,public_api
+Ramp,growth,fintech,peer,,ramp,,,public_api
+Brex,growth,fintech,peer,,brex,,,public_api
+Chime,growth,fintech,peer,,chime,,,public_api
+Wealthfront,growth,fintech,peer,,wealthfront,,,public_api
+Betterment,growth,fintech,peer,,betterment,,,public_api
+NerdWallet,growth,fintech,peer,,nerdwallet,,,public_api
+Notion,growth,saas,peer,,notion,,,public_api
+Airtable,growth,saas,peer,,airtable,,,public_api
+Retool,growth,dev-tools,peer,,retool,,,public_api
+Vercel,growth,dev-tools,peer,,vercel,,,public_api
+Amplitude,growth,data-tools,peer,,amplitude,,,public_api
+Mixpanel,growth,data-tools,peer,,mixpanel,,,public_api
+Vanta,growth,security,peer,,vanta,,,public_api
+Gusto,growth,hr-saas,peer,,gusto,,,public_api
+Deel,growth,hr-saas,peer,,deel,,,public_api
+Faire,growth,marketplace,peer,,faire,,,public_api
+Calendly,growth,saas,peer,,calendly,,,public_api
+Webflow,growth,saas,peer,,webflow,,,public_api
+Klaviyo,growth,martech,peer,,klaviyo,,,public_api
+Attentive,growth,martech,peer,,attentive,,,public_api
+Braze,growth,martech,peer,,braze,,,public_api
+Iterable,growth,martech,peer,,iterable,,,public_api
+Gong,growth,ai-apps,peer,,gong,,,public_api
+Intercom,growth,ai-apps,peer,,intercom,,,public_api
+Gorgias,growth,smb-saas,peer,,gorgias,,,public_api
+Podium,growth,smb-saas,peer,,podium,,,public_api
+Jobber,growth,smb-saas,peer,,jobber,,,public_api
+Housecall Pro,growth,smb-saas,peer,,housecallpro|housecall-pro,,,public_api
+Mindbody,growth,smb-saas,peer,,mindbody,,,public_api
+Olo,growth,smb-saas,peer,,olo,,,public_api
+SpotOn,growth,smb-saas,peer,,spoton,,,public_api
+Thumbtack,growth,marketplace,peer,,thumbtack,,,public_api
+Patreon,growth,creator,peer,,patreon,,,public_api
+Discord,growth,consumer,peer,,discord,,,public_api
+Duolingo,growth,consumer,peer,,duolingo,,,public_api
+Calm,growth,health,peer,,calm,,,public_api
+Headspace,growth,health,peer,,headspace,,,public_api
+Noom,growth,health,peer,,noom,,,public_api
+Hinge Health,growth,health,peer,,hingehealth|hinge-health,,,public_api
+Omada Health,growth,health,peer,,omadahealth|omada-health,,,public_api
+Virta Health,growth,health,peer,,virtahealth|virta-health,,,public_api
+Included Health,growth,health,peer,,includedhealth|included-health,,,public_api
+Oscar Health,growth,health,peer,,oscarhealth|oscar-health,,,public_api
+Zocdoc,growth,health,peer,,zocdoc,,,public_api
+Ro,growth,health,peer,,ro,,,public_api
+Komodo Health,growth,health-data,peer,,komodohealth|komodo-health,,,public_api
+Tempus AI,growth,health-ai,peer,,tempusai|tempus-ai,,,public_api
+Sprout Social,growth,martech,peer,,sproutsocial|sprout-social,,,public_api
+project44,growth,data,peer,,project44,,,public_api
+Vivid Seats,growth,consumer,peer,,vividseats|vivid-seats,,,public_api
+ActiveCampaign,growth,martech,peer,,activecampaign,,,public_api
+Cohere,growth,ai-lab,peer,,cohere,,,public_api
+Scale AI,growth,ai-infra,peer,,scaleai|scale-ai,,,public_api
+Runway,growth,ai-apps,peer,,runway,,,public_api
+Pinterest,growth,consumer,peer,,pinterest,,,public_api
+Etsy,growth,consumer,peer,,etsy,,,public_api
+Robinhood,growth,fintech,peer,,robinhood,,,public_api
+SoFi,growth,fintech,peer,,sofi,,,public_api
+Shopify,large,smb-saas,peer,,shopify,,,apify
+Square (Block),large,smb-saas,peer,,block|square,,,apify
+HubSpot,large,martech,peer,,hubspot,,,apify
+Snowflake,large,data-infra,peer,,snowflake,,,apify
+Uber,large,consumer,peer,,uber,,,apify
+Lyft,large,consumer,peer,,lyft,,,apify
+Spotify,large,consumer,peer,,spotify,,,apify
+Peloton,large,consumer,peer,,peloton,,,apify
+Expedia,large,travel,peer,,expedia,,,apify
+Morningstar,large,fintech,peer,,morningstar,,,apify

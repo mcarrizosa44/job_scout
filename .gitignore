@@ -1,0 +1,15 @@
+# personal data: never committed
+config/watchlist.csv
+config/profile.md
+resumes/*
+!resumes/README.md
+data/jobs.db
+data/*.db-journal
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.DS_Store

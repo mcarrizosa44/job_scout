@@ -1,0 +1,77 @@
+# Job Scout settings. Everything the pipeline decides is driven from here.
+
+search:
+  lookback_hours: 26           # a little over 24h so nothing slips between runs
+  # A title must match at least one of these (case-insensitive regex)
+  include_titles:
+    - analyst
+    - analytics
+    - data scien
+    - insights
+    - \bai\b
+    - applied ai
+    - machine learning
+    - research
+    - forward deployed
+    - solutions (lead|architect)
+    - enablement
+    - strategist
+    - product manager          # kept, then narrowed by pm_allowed_if below
+  exclude_titles:
+    - \bintern\b
+    - new grad
+    - \bjunior\b
+    - \bdirector\b
+    - \bhead of\b
+    - \bvp\b
+    - vice president
+    - principal engineer
+    - software engineer
+    - ml infra
+    - recruiter
+    - sales (development|representative)
+    - account executive
+  # PM titles only pass if they also mention one of these
+  pm_allowed_if:
+    - consumer
+    - insight
+    - voice of (the )?customer
+    - analytics
+    - data
+    - \bai\b
+
+location:
+  remote_ok: true
+  # Non-remote roles must be in one of these
+  allowed_cities: [chicago]
+  # Remote roles restricted to these countries are dropped
+  blocked_remote_regions: [canada only, uk only, emea, apac, india, europe]
+
+compensation:
+  base_floor_usd: 150000
+  keep_if_salary_missing: true   # kept but flagged in the app
+
+dealbreakers:                    # any match in the description drops the job
+  - security clearance
+  - \bts/sci\b
+  - active clearance
+  - must be a u\.?s\.? citizen
+  - u\.?s\.? citizenship (is )?required
+  - \bitar\b
+
+flags:                           # shown as chips in the app; they don't filter
+  ai_priority: ['\bai\b', 'llm', 'generative', 'agent', 'applied ai', 'machine learning']
+  heavy_dbt: ['\bdbt\b']
+  experimentation_heavy: ['a/b test', 'experimentation platform', 'causal inference']
+  player_coach: ['player[- ]coach', 'mentor', 'manage (a )?team', 'lead a team']
+
+scoring:
+  resumes_dir: resumes            # put one .pdf/.txt/.md per tailored resume here (gitignored)
+  llm_top_n: 25                   # only the top N by free keyword match go to Claude
+  llm_min_keyword_score: 0.08     # and only if they clear this floor
+  model: claude-haiku-5-5
+  use_batch_api: true             # 50% cheaper; results usually land in minutes
+  daily_budget_usd: 0.25          # hard stop; the run skips LLM scoring past this
+  # Haiku 5.5 list prices, USD per million tokens (keep in sync with Anthropic's pricing page)
+  price_per_mtok: {input: 0.10, output: 0.50, cache_write: 0.125, cache_read: 0.01}
+  batch_discount: 0.5
